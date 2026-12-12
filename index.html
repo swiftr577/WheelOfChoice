@@ -7,21 +7,76 @@
 <style>
   :root { --bg1:#1a1446; --bg2:#3b1d6e; --gold:#ffd54a; }
   * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { overflow-x:hidden; }
   body {
-    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:#fff; overflow:hidden;
-    background: radial-gradient(circle at 50% 30%, var(--bg2), var(--bg1));
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:48px 12px 70px; position:relative;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:#fff;
+    background: radial-gradient(circle at 50% 30%, var(--bg2), var(--bg1)) fixed;
     -webkit-tap-highlight-color: transparent;
   }
-  h1 { font-size:clamp(1.6rem,6vw,2.6rem); letter-spacing:.05em; margin-bottom:1rem;
+  h1 { font-size:clamp(1.6rem,6vw,2.6rem); letter-spacing:.05em; margin-bottom:.8rem; text-align:center;
        text-shadow:0 0 18px rgba(255,213,74,.6); }
-  .stage { position:relative; width:min(88vw,420px); aspect-ratio:1; }
+
+  /* ---- Advertising ---- */
+  .ticker { position:fixed; top:0; left:0; right:0; background:#e10600; color:#fff; font-weight:800;
+            padding:.45rem 0; overflow:hidden; white-space:nowrap; z-index:20;
+            box-shadow:0 3px 10px rgba(0,0,0,.4); border-bottom:3px solid var(--gold); }
+  .ticker span { display:inline-block; padding-left:100%; animation:scroll 26s linear infinite; }
+  @keyframes scroll { to { transform:translateX(-100%); } }
+  .hero { height:86px; display:flex; align-items:center; justify-content:center; }
+  .burst { position:absolute; top:46px; width:88px; height:88px; display:flex; align-items:center; justify-content:center;
+           text-align:center; font-weight:900; font-size:.7rem; line-height:1.05; color:#e10600; z-index:4;
+           background:var(--gold); padding:12px;
+           clip-path:polygon(50% 0,61% 15%,79% 7%,80% 26%,98% 30%,88% 47%,100% 62%,82% 69%,84% 88%,65% 85%,50% 100%,35% 85%,16% 88%,18% 69%,0 62%,12% 47%,2% 30%,20% 26%,21% 7%,39% 15%);
+           animation:pulse 1.4s ease-in-out infinite; }
+  .burst.b1 { left:8px;  --r:-14deg; }
+  .burst.b2 { right:8px; --r:12deg; animation-delay:.7s; background:#7cff6b; color:#073b00; }
+  @keyframes pulse { 0%,100% { transform:rotate(var(--r)) scale(1); } 50% { transform:rotate(var(--r)) scale(1.12); } }
+  .stars { color:var(--gold); font-size:1rem; text-shadow:0 0 8px rgba(255,213,74,.6); text-align:center; }
+  .stars small { display:block; color:#fff; opacity:.8; font-size:.7rem; }
+  .ribbon { margin-top:1rem; display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; }
+  .chip { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); border-radius:999px;
+          padding:.25rem .7rem; font-size:.75rem; font-weight:700; letter-spacing:.04em; }
+  .fine { margin-top:1.4rem; max-width:520px; text-align:center; font-size:.58rem; opacity:.45; }
+
+  /* ---- Tabs ---- */
+  .tabs { display:flex; gap:.35rem; background:rgba(0,0,0,.25); padding:.3rem; border-radius:999px; margin-bottom:1.2rem; }
+  .tab { border:none; background:transparent; color:#fff; font-weight:800; font-size:.85rem; padding:.55rem .8rem;
+         border-radius:999px; cursor:pointer; transition:background .25s, color .25s, transform .15s; white-space:nowrap; }
+  .tab.active { background:linear-gradient(180deg,#ffe680,#f0b400); color:#3a2600; box-shadow:0 3px 10px rgba(240,180,0,.4); }
+  .tab:active { transform:scale(.94); }
+  .panel { display:none; flex-direction:column; align-items:center; width:100%; }
+  .panel.active { display:flex; animation:panelIn .45s cubic-bezier(.2,1.2,.4,1); }
+  @keyframes panelIn { from { opacity:0; transform:translateY(16px) scale(.97); } }
+
+  .btn {
+    margin-top:1.4rem; padding:.9rem 2.6rem; font-size:1.15rem; font-weight:800; letter-spacing:.1em;
+    border:none; border-radius:999px; color:#3a2600; cursor:pointer;
+    background:linear-gradient(180deg,#ffe680,#f0b400); box-shadow:0 6px 0 #a87a00, 0 10px 20px rgba(0,0,0,.4);
+    transition:transform .1s, box-shadow .1s, opacity .2s;
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 #a87a00; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .hint { margin-top:.6rem; font-size:.8rem; opacity:.7; min-height:1.2em; text-align:center; }
+
+  #result { height:2.4rem; margin-top:1rem; font-size:1.6rem; font-weight:800; opacity:0;
+            transform:scale(.5); transition:all .5s cubic-bezier(.2,1.6,.4,1); }
+  #result.show { opacity:1; transform:scale(1); }
+  .confetti { position:fixed; top:-12px; width:10px; height:14px; z-index:30; pointer-events:none;
+              animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  .shake { animation:shake .4s; }
+  @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  /* ---- Wheel ---- */
+  .stage { position:relative; width:min(84vw,380px); aspect-ratio:1; margin-top:14px; }
   .lights { position:absolute; inset:-14px; border-radius:50%;
             background:#2a1a55; box-shadow:0 0 40px rgba(0,0,0,.6), inset 0 0 0 6px var(--gold); }
   .bulb { position:absolute; width:12px; height:12px; border-radius:50%; background:#fff6c2;
           box-shadow:0 0 8px #ffe680; transform:translate(-50%,-50%); }
   .bulb.off { background:#6b5a2a; box-shadow:none; }
-  canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; }
+  #wheel { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; }
   .pointer { position:absolute; top:-26px; left:50%; width:0; height:0; transform-origin:50% 0;
              border-left:20px solid transparent; border-right:20px solid transparent;
              border-top:44px solid var(--gold); margin-left:-20px; z-index:3;
@@ -30,200 +85,133 @@
          border-radius:50%; background:radial-gradient(circle at 35% 35%, #fff3b0, #d9a400);
          border:4px solid #fff; z-index:2; box-shadow:0 0 18px rgba(0,0,0,.5);
          display:flex; align-items:center; justify-content:center; font-weight:800; color:#5a3d00;
-         cursor:pointer; user-select:none; transition:transform .15s; }
-  .hub:active { transform:translate(-50%,-50%) scale(.92); }
-  button#spin {
-    margin-top:2.2rem; padding:.9rem 2.6rem; font-size:1.2rem; font-weight:800; letter-spacing:.1em;
-    border:none; border-radius:999px; color:#3a2600; cursor:pointer;
-    background:linear-gradient(180deg,#ffe680,#f0b400); box-shadow:0 6px 0 #a87a00, 0 10px 20px rgba(0,0,0,.4);
-    transition:transform .1s, box-shadow .1s;
-  }
-  button#spin:active { transform:translateY(4px); box-shadow:0 2px 0 #a87a00; }
-  button#spin:disabled { opacity:.5; cursor:default; }
-  #result { height:2.4rem; margin-top:1.2rem; font-size:1.6rem; font-weight:800; opacity:0;
-            transform:scale(.5); transition:all .5s cubic-bezier(.2,1.6,.4,1); }
-  #result.show { opacity:1; transform:scale(1); }
-  .confetti { position:fixed; top:-12px; width:10px; height:14px; z-index:10; pointer-events:none;
-              animation:fall linear forwards; }
-  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
-  .shake { animation:shake .4s; }
-  @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+         cursor:pointer; user-select:none; }
 
-  /* ---- Advertising ---- */
-  .ticker { position:fixed; top:0; left:0; right:0; background:#e10600; color:#fff; font-weight:800;
-            padding:.45rem 0; overflow:hidden; white-space:nowrap; z-index:5;
-            box-shadow:0 3px 10px rgba(0,0,0,.4); border-bottom:3px solid var(--gold); }
-  .ticker span { display:inline-block; padding-left:100%; animation:scroll 22s linear infinite; }
-  @keyframes scroll { to { transform:translateX(-100%); } }
-  .burst { position:fixed; width:110px; height:110px; display:flex; align-items:center; justify-content:center;
-           text-align:center; font-weight:900; font-size:.85rem; line-height:1.05; color:#e10600; z-index:4;
-           background:var(--gold); padding:14px;
-           clip-path:polygon(50% 0,61% 15%,79% 7%,80% 26%,98% 30%,88% 47%,100% 62%,82% 69%,84% 88%,65% 85%,50% 100%,35% 85%,16% 88%,18% 69%,0 62%,12% 47%,2% 30%,20% 26%,21% 7%,39% 15%);
-           animation:pulse 1.4s ease-in-out infinite; }
-  .burst.b1 { top:52px; left:10px;  --r:-14deg; }
-  .burst.b2 { top:52px; right:10px; --r:12deg; animation-delay:.7s; background:#7cff6b; color:#073b00; }
-  @keyframes pulse { 0%,100% { transform:rotate(var(--r)) scale(1); } 50% { transform:rotate(var(--r)) scale(1.12); } }
-  .ribbon { margin-top:.6rem; display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; }
-  .chip { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); border-radius:999px;
-          padding:.25rem .7rem; font-size:.75rem; font-weight:700; letter-spacing:.04em; }
-  .stars { color:var(--gold); font-size:1rem; margin-bottom:.4rem; text-shadow:0 0 8px rgba(255,213,74,.6); }
-  .fine { position:fixed; bottom:6px; left:0; right:0; text-align:center; font-size:.55rem; opacity:.45; padding:0 1rem; }
-  h1 { margin-top:2.5rem; }
+  /* ---- Plinko ---- */
+  #plinko { width:min(92vw,400px); aspect-ratio:4/5; border-radius:18px; cursor:pointer;
+            box-shadow:0 0 0 5px var(--gold), 0 18px 40px rgba(0,0,0,.55); touch-action:manipulation; }
+
+  /* ---- Race ---- */
+  .track { position:relative; width:min(94vw,440px); background:linear-gradient(180deg,#2f7d32,#1e5e22);
+           border-radius:16px; padding:8px 0; box-shadow:0 0 0 5px var(--gold), 0 18px 40px rgba(0,0,0,.55); overflow:hidden; }
+  .finish { position:absolute; top:0; bottom:0; right:14px; width:14px; z-index:1;
+            background:repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0/14px 14px; opacity:.9; }
+  .lane { position:relative; height:62px; border-bottom:2px dashed rgba(255,255,255,.25); }
+  .lane:last-child { border-bottom:none; }
+  .runner { position:absolute; left:6px; top:4px; display:flex; flex-direction:column; align-items:center; z-index:2; will-change:transform; }
+  .runner .horse { font-size:34px; transform:scaleX(-1); line-height:1; filter:drop-shadow(0 3px 2px rgba(0,0,0,.4)); }
+  .runner .tag { font-size:.65rem; font-weight:800; padding:1px 6px; border-radius:6px; margin-top:1px; box-shadow:0 2px 4px rgba(0,0,0,.4); }
+  .dust { position:absolute; width:8px; height:8px; border-radius:50%; background:rgba(230,210,160,.7); pointer-events:none; z-index:1; }
+  #commentary { margin-top:.9rem; font-weight:800; font-size:1rem; min-height:1.4em; text-align:center; color:var(--gold); }
+  .countdown { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:5;
+               font-size:4rem; font-weight:900; color:#fff; text-shadow:0 0 20px rgba(0,0,0,.7); pointer-events:none; }
+  .flash { position:absolute; inset:0; background:#fff; z-index:6; pointer-events:none; opacity:0; }
+
+  /* ---- Cards ---- */
+  .cards { position:relative; width:min(94vw,420px); height:170px; perspective:900px; margin-top:6px; }
+  .card { position:absolute; top:10px; width:22%; height:140px; transition:left .38s cubic-bezier(.5,0,.3,1), transform .38s; cursor:pointer; }
+  .card.lift { transform:translateY(-16px) scale(1.06); z-index:3; }
+  .card .inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .65s cubic-bezier(.3,1.4,.5,1); }
+  .card.down .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+          display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.95rem;
+          border:3px solid #fff; box-shadow:0 8px 18px rgba(0,0,0,.45); }
+  .face.back { transform:rotateY(180deg); font-size:2rem; color:var(--gold);
+               background:repeating-linear-gradient(45deg,#5b2bb0 0 8px,#4a2196 8px 16px); }
+  .card.pickable:hover .inner { transform:rotateY(180deg) translateY(-6px); }
+  .card.winner .face.front { box-shadow:0 0 0 4px var(--gold), 0 0 30px var(--gold); }
 </style>
 </head>
 <body>
   <div class="ticker"><span>
     🔥 100% RELIABLE 🔥 &nbsp;•&nbsp; As seen on TV* &nbsp;•&nbsp; Officially Certified Fair™ &nbsp;•&nbsp;
-    9 out of 10 parents agree! &nbsp;•&nbsp; Settle family arguments INSTANTLY &nbsp;•&nbsp;
-    Now with ZERO bias technology &nbsp;•&nbsp; Act now — spins are FREE! &nbsp;•&nbsp; 🔥 100% RELIABLE 🔥
+    9 out of 10 parents agree! &nbsp;•&nbsp; NOW WITH 4 GAMES OF PURE CHANCE &nbsp;•&nbsp; Settle family arguments INSTANTLY &nbsp;•&nbsp;
+    Real physics! Real horses!* &nbsp;•&nbsp; Act now — spins are FREE! &nbsp;•&nbsp; 🔥 100% RELIABLE 🔥
   </span></div>
   <div class="burst b1">100%<br>RELIABLE!</div>
   <div class="burst b2">TOTALLY<br>RANDOM!*</div>
 
-  <div class="stars">★★★★★ <small style="color:#fff;opacity:.8">(10,000+ reviews)</small></div>
+  <div class="hero"><div class="stars">★★★★★<small>(10,000+ reviews)</small></div></div>
   <h1>✨ Favorite Child ✨</h1>
-  <div class="stage" id="stage">
-    <div class="lights" id="lights"></div>
-    <div class="pointer" id="pointer"></div>
-    <canvas id="wheel" width="800" height="800"></canvas>
-    <div class="hub" id="hub">SPIN</div>
+
+  <div class="tabs">
+    <button class="tab active" data-panel="p-wheel">🎡 Wheel</button>
+    <button class="tab" data-panel="p-plinko">🔮 Drop</button>
+    <button class="tab" data-panel="p-race">🏇 Race</button>
+    <button class="tab" data-panel="p-cards">🃏 Cards</button>
   </div>
+
+  <!-- Wheel -->
+  <section class="panel active" id="p-wheel">
+    <div class="stage" id="stage">
+      <div class="lights" id="lights"></div>
+      <div class="pointer" id="pointer"></div>
+      <canvas id="wheel" width="800" height="800"></canvas>
+      <div class="hub" id="hub">SPIN</div>
+    </div>
+    <button class="btn" id="spin">SPIN!</button>
+  </section>
+
+  <!-- Plinko -->
+  <section class="panel" id="p-plinko">
+    <canvas id="plinko"></canvas>
+    <button class="btn" id="drop">DROP!</button>
+    <div class="hint" id="plinkoHint">Time your drop — or tap the board</div>
+  </section>
+
+  <!-- Race -->
+  <section class="panel" id="p-race">
+    <div class="track" id="track"><div class="finish"></div></div>
+    <div id="commentary">Place your bets!</div>
+    <button class="btn" id="raceBtn">START RACE</button>
+  </section>
+
+  <!-- Cards -->
+  <section class="panel" id="p-cards">
+    <div class="cards" id="cards"></div>
+    <div class="hint" id="cardHint">Watch closely…</div>
+    <button class="btn" id="dealBtn">SHUFFLE</button>
+  </section>
+
   <div id="result"></div>
-  <button id="spin">SPIN!</button>
+
   <div class="ribbon">
     <span class="chip">✅ Independently Audited</span>
     <span class="chip">🏆 Award-Winning Fairness</span>
     <span class="chip">👨‍👩‍👧‍👦 Family Approved</span>
   </div>
-  <div class="fine">*Not actually seen on TV. "Random" is used in its marketing sense. Audit conducted by Richard. Past results are a strong indicator of future results. Results may vary (they won't).</div>
+  <div class="fine">*Not actually seen on TV. No real horses were involved. "Random" is used in its marketing sense. Audit conducted by Richard. Ball physics certified by Richard. Card shuffling supervised by Richard. Past results are a strong indicator of future results. Results may vary (they won't).</div>
 
 <script>
 const NAMES  = ["Richard", "Adrian", "Olivia", "Edward"];
 const COLORS = ["#e94560", "#1fab89", "#3e7cff", "#ff9f1c"];
 const WINNER = "Richard";
+const colorOf = n => COLORS[NAMES.indexOf(n)];
+const rand = (a, b) => a + Math.random() * (b - a);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const canvas = document.getElementById("wheel");
-const ctx = canvas.getContext("2d");
-const pointer = document.getElementById("pointer");
-const resultEl = document.getElementById("result");
-const spinBtn = document.getElementById("spin");
-const SEG = 360 / NAMES.length;
-let rotation = Math.random() * 360;   // start somewhere random so it looks fair
-let spinning = false;
-
-// ---- Draw wheel ----
-function drawWheel() {
-  const c = canvas.width / 2, r = c - 6;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.translate(c, c);
-  ctx.rotate(rotation * Math.PI / 180);
-  NAMES.forEach((name, i) => {
-    const a0 = (i * SEG) * Math.PI / 180, a1 = ((i + 1) * SEG) * Math.PI / 180;
-    const g = ctx.createRadialGradient(0, 0, r * .2, 0, 0, r);
-    g.addColorStop(0, shade(COLORS[i], 40)); g.addColorStop(1, COLORS[i]);
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, a0, a1); ctx.closePath();
-    ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = 6; ctx.strokeStyle = "#fff"; ctx.stroke();
-    ctx.save();
-    ctx.rotate((a0 + a1) / 2);
-    ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.font = "bold 54px system-ui, sans-serif";
-    ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 8;
-    ctx.fillText(name, r - 40, 0);
-    ctx.restore();
-  });
-  ctx.restore();
-}
-function shade(hex, amt) {
-  const n = parseInt(hex.slice(1), 16);
-  const f = v => Math.min(255, v + amt);
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
-}
-
-// ---- Marquee lights ----
-const lights = document.getElementById("lights");
-const bulbs = [];
-for (let i = 0; i < 20; i++) {
-  const b = document.createElement("div"); b.className = "bulb";
-  const a = i / 20 * Math.PI * 2;
-  b.style.left = 50 + 49 * Math.cos(a) + "%"; b.style.top = 50 + 49 * Math.sin(a) + "%";
-  lights.appendChild(b); bulbs.push(b);
-}
-let lightStep = 0, lightSpeed = 400, lightTimer;
-function runLights() {
-  bulbs.forEach((b, i) => b.classList.toggle("off", (i + lightStep) % 2 === 0));
-  lightStep++; lightTimer = setTimeout(runLights, lightSpeed);
-}
-runLights();
-
-// ---- Sound ----
+/* ================= Shared FX ================= */
 let audio;
-function tick(pitch = 900) {
+function tick(pitch = 900, vol = .08, type = "square", len = .05) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     const o = audio.createOscillator(), g = audio.createGain();
-    o.type = "square"; o.frequency.value = pitch;
-    g.gain.setValueAtTime(.08, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .05);
-    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .05);
+    o.type = type; o.frequency.value = pitch;
+    g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + len);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + len);
   } catch (e) {}
 }
-function fanfare() {
-  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tick(f), i * 120));
-}
-
-// ---- The "random" spin ----
-function spin() {
-  if (spinning) return;
-  spinning = true; spinBtn.disabled = true;
-  resultEl.classList.remove("show");
-  lightSpeed = 80;
-
-  // Pick a believable landing spot somewhere inside the winner's slice
-  // (not dead centre, sometimes close to an edge for drama).
-  const idx = NAMES.indexOf(WINNER);
-  const edgeTease = Math.random() < 0.4;
-  const offset = edgeTease
-    ? (Math.random() < .5 ? 3 + Math.random() * 6 : SEG - 3 - Math.random() * 6)
-    : 15 + Math.random() * (SEG - 30);
-  const targetLocal = idx * SEG + offset;           // angle on wheel under pointer
-  const pointerAngle = 270;                          // top of canvas
-  const current = ((rotation % 360) + 360) % 360;
-  let delta = ((pointerAngle - targetLocal - current) % 360 + 360) % 360;
-  const spins = 5 + Math.floor(Math.random() * 4);   // 5–8 full turns
-  const start = rotation;
-  const total = spins * 360 + delta;
-  const duration = 4500 + Math.random() * 2000;
-  const t0 = performance.now();
-  let lastSeg = Math.floor(start / SEG);
-
-  const ease = t => 1 - Math.pow(1 - t, 4);
-  function frame(now) {
-    const t = Math.min(1, (now - t0) / duration);
-    rotation = start + total * ease(t);
-    drawWheel();
-    const seg = Math.floor(rotation / SEG);
-    if (seg !== lastSeg) {               // passed a divider: click + flick pointer
-      lastSeg = seg; tick();
-      pointer.animate([{ transform: "rotate(-18deg)" }, { transform: "rotate(0)" }],
-                      { duration: 120, easing: "ease-out" });
-    }
-    if (t < 1) requestAnimationFrame(frame);
-    else finish();
-  }
-  requestAnimationFrame(frame);
-}
-
-function finish() {
-  spinning = false; spinBtn.disabled = false; lightSpeed = 400;
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tick(f, .09, "square", .12), i * 120)); }
+const resultEl = document.getElementById("result");
+function clearResult() { resultEl.classList.remove("show"); }
+function win(shakeEl) {
   resultEl.textContent = `🎉 ${WINNER}! 🎉`;
   resultEl.classList.add("show");
-  document.getElementById("stage").classList.add("shake");
-  setTimeout(() => document.getElementById("stage").classList.remove("shake"), 400);
+  if (shakeEl) { shakeEl.classList.add("shake"); setTimeout(() => shakeEl.classList.remove("shake"), 400); }
   fanfare(); confetti();
 }
-
 function confetti() {
   const cols = [...COLORS, "#ffd54a", "#fff"];
   for (let i = 0; i < 120; i++) {
@@ -238,9 +226,364 @@ function confetti() {
   }
 }
 
+/* ================= Tabs ================= */
+let busy = false;
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  if (busy) return;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === t.dataset.panel));
+  clearResult();
+  if (t.dataset.panel === "p-race") layoutRace();
+}));
+
+/* ================= 1. Wheel ================= */
+const wheel = document.getElementById("wheel"), wctx = wheel.getContext("2d");
+const pointer = document.getElementById("pointer"), spinBtn = document.getElementById("spin");
+const SEG = 360 / NAMES.length;
+let rotation = Math.random() * 360;
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16), f = v => Math.min(255, v + amt);
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+function drawWheel() {
+  const c = wheel.width / 2, r = c - 6;
+  wctx.clearRect(0, 0, wheel.width, wheel.height);
+  wctx.save(); wctx.translate(c, c); wctx.rotate(rotation * Math.PI / 180);
+  NAMES.forEach((name, i) => {
+    const a0 = i * SEG * Math.PI / 180, a1 = (i + 1) * SEG * Math.PI / 180;
+    const g = wctx.createRadialGradient(0, 0, r * .2, 0, 0, r);
+    g.addColorStop(0, shade(COLORS[i], 40)); g.addColorStop(1, COLORS[i]);
+    wctx.beginPath(); wctx.moveTo(0, 0); wctx.arc(0, 0, r, a0, a1); wctx.closePath();
+    wctx.fillStyle = g; wctx.fill(); wctx.lineWidth = 6; wctx.strokeStyle = "#fff"; wctx.stroke();
+    wctx.save(); wctx.rotate((a0 + a1) / 2);
+    wctx.textAlign = "right"; wctx.textBaseline = "middle"; wctx.font = "bold 54px system-ui, sans-serif";
+    wctx.fillStyle = "#fff"; wctx.shadowColor = "rgba(0,0,0,.5)"; wctx.shadowBlur = 8;
+    wctx.fillText(name, r - 40, 0); wctx.restore();
+  });
+  wctx.restore();
+}
+const lights = document.getElementById("lights"), bulbs = [];
+for (let i = 0; i < 20; i++) {
+  const b = document.createElement("div"); b.className = "bulb"; const a = i / 20 * Math.PI * 2;
+  b.style.left = 50 + 49 * Math.cos(a) + "%"; b.style.top = 50 + 49 * Math.sin(a) + "%";
+  lights.appendChild(b); bulbs.push(b);
+}
+let lightStep = 0, lightSpeed = 400;
+(function runLights() { bulbs.forEach((b, i) => b.classList.toggle("off", (i + lightStep) % 2 === 0)); lightStep++; setTimeout(runLights, lightSpeed); })();
+
+function spin() {
+  if (busy) return; busy = true; spinBtn.disabled = true; clearResult(); lightSpeed = 80;
+  const idx = NAMES.indexOf(WINNER);
+  const offset = Math.random() < .4
+    ? (Math.random() < .5 ? rand(3, 9) : SEG - rand(3, 9))
+    : rand(15, SEG - 15);
+  const current = ((rotation % 360) + 360) % 360;
+  const delta = ((270 - (idx * SEG + offset) - current) % 360 + 360) % 360;
+  const start = rotation, total = (5 + Math.floor(Math.random() * 4)) * 360 + delta;
+  const duration = rand(4500, 6500), t0 = performance.now();
+  let lastSeg = Math.floor(start / SEG);
+  const ease = t => 1 - Math.pow(1 - t, 4);
+  (function frame(now) {
+    const t = Math.min(1, (now - t0) / duration);
+    rotation = start + total * ease(t); drawWheel();
+    const seg = Math.floor(rotation / SEG);
+    if (seg !== lastSeg) { lastSeg = seg; tick();
+      pointer.animate([{ transform: "rotate(-18deg)" }, { transform: "rotate(0)" }], { duration: 120, easing: "ease-out" }); }
+    if (t < 1) requestAnimationFrame(frame);
+    else { busy = false; spinBtn.disabled = false; lightSpeed = 400; win(document.getElementById("stage")); }
+  })(performance.now());
+}
 spinBtn.addEventListener("click", spin);
 document.getElementById("hub").addEventListener("click", spin);
 drawWheel();
+
+/* ================= 2. Plinko ================= */
+const pc = document.getElementById("plinko"), px = pc.getContext("2d");
+const PW = 400, PH = 500, DPR = 2;
+pc.width = PW * DPR; pc.height = PH * DPR; px.scale(DPR, DPR);
+const M = 24, U = (PW - 2 * M) / 16, PEG_R = 4, BALL_R = 7.5, Y0 = 82, GAP = 27, ROWS = 11;
+const BIN_TOP = Y0 + GAP * (ROWS - 1) + 34, FLOOR = PH - 12;
+const X = p => M + p * U, YR = r => Y0 + r * GAP;
+const dropBtn = document.getElementById("drop");
+let binOrder = shuffle([...NAMES]), labelAlpha = 1;
+let ghostT = Math.random() * 6, ghostSpeed = 1.6, ghostX = X(8);
+let ball = null, trail = [], glow = {}, landedBin = -1, dropping = false, lastFrame = performance.now();
+
+function genPath(p0, targetBin) {
+  const one = forced => {
+    let p = p0; const path = [p];
+    for (let r = 0; r < ROWS; r++) {
+      if (p === 0) p = 1; else if (p === 16) p = 15;
+      else if (forced) {                       // steer only when it must, otherwise random
+        const goal = targetBin * 4 + (Math.random() < .5 ? 1 : 3), left = ROWS - r, d = goal - p;
+        p += Math.abs(d) >= left ? Math.sign(d) : (Math.random() < .5 ? -1 : 1);
+      } else p += Math.random() < .5 ? -1 : 1;
+      path.push(p);
+    }
+    return path;
+  };
+  for (let i = 0; i < 4000; i++) { const path = one(false); if (Math.floor(path[ROWS] / 4) === targetBin) return path; }
+  for (let i = 0; i < 200; i++) { const path = one(true); if (Math.floor(path[ROWS] / 4) === targetBin) return path; }
+  return one(true);
+}
+
+function drop() {
+  if (busy || dropping) return;
+  busy = dropping = true; dropBtn.disabled = true; clearResult();
+  const p0 = Math.min(14, Math.max(2, Math.round((ghostX - M) / U / 2) * 2));
+  const target = binOrder.indexOf(WINNER);
+  const path = genPath(p0, target);
+  const segs = []; let cx = ghostX, cy = 34;
+  const add = (x, y, d, arc, onEnd) => { segs.push({ x0: cx, y0: cy, x1: x, y1: y, d, arc, onEnd }); cx = x; cy = y; };
+  const hit = (r, p) => () => { glow[r + "," + p] = 1; tick(420 + r * 45 + rand(0, 60), .05, "triangle", .07); };
+  add(X(path[0]), YR(0) - PEG_R - BALL_R, 480, 0, hit(0, path[0]));
+  for (let r = 1; r < ROWS; r++) add(X(path[r]), YR(r) - PEG_R - BALL_R, rand(150, 200), rand(6, 13), hit(r, path[r]));
+  add(X(path[ROWS]), FLOOR - BALL_R, 460, 10, () => { tick(220, .1, "sine", .15); landedBin = Math.floor(path[ROWS] / 4); });
+  add(cx + rand(-2, 2), FLOOR - BALL_R, 300, 16, () => tick(200, .06, "sine", .1));
+  add(cx + rand(-1, 1), FLOOR - BALL_R, 180, 6, () => tick(190, .04, "sine", .08));
+  add(cx, FLOOR - BALL_R, 90, 2, null);
+  ball = { segs, i: 0, t0: performance.now(), x: ghostX, y: 34, spin: 0 };
+  trail = [];
+}
+
+function finishDrop() {
+  win(pc);
+  setTimeout(async () => {
+    // reshuffle bin labels for the next round so it "feels" fair
+    for (let a = 1; a >= 0; a -= .1) { labelAlpha = a; await sleep(25); }
+    binOrder = shuffle([...NAMES]); landedBin = -1; ball = null;
+    for (let a = 0; a <= 1; a += .1) { labelAlpha = a; await sleep(25); }
+    labelAlpha = 1; busy = dropping = false; dropBtn.disabled = false;
+  }, 1800);
+}
+
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+function plinkoFrame(now) {
+  const dt = Math.min(50, now - lastFrame); lastFrame = now;
+  if (document.getElementById("p-plinko").classList.contains("active")) {
+    // board
+    const bg = px.createLinearGradient(0, 0, 0, PH);
+    bg.addColorStop(0, "#241a5c"); bg.addColorStop(1, "#140e38");
+    px.fillStyle = bg; roundRect(px, 0, 0, PW, PH, 18); px.fill();
+    // walls
+    px.strokeStyle = "rgba(255,213,74,.5)"; px.lineWidth = 2;
+    px.beginPath(); px.moveTo(X(0) - 2, 56); px.lineTo(X(0) - 2, FLOOR); px.moveTo(X(16) + 2, 56); px.lineTo(X(16) + 2, FLOOR); px.stroke();
+    // bins
+    const pulse = .5 + .5 * Math.sin(now / 120);
+    for (let b = 0; b < 4; b++) {
+      const x0 = X(b * 4), w = U * 4, name = binOrder[b], col = colorOf(name);
+      px.globalAlpha = .28 + (landedBin === b ? .55 * pulse : 0);
+      px.fillStyle = col; px.fillRect(x0 + 2, BIN_TOP, w - 4, FLOOR - BIN_TOP);
+      px.globalAlpha = labelAlpha;
+      px.fillStyle = "#fff"; px.font = "bold 14px system-ui, sans-serif"; px.textAlign = "center";
+      px.shadowColor = "rgba(0,0,0,.6)"; px.shadowBlur = 4;
+      px.fillText(name, x0 + w / 2, BIN_TOP + 22); px.shadowBlur = 0; px.globalAlpha = 1;
+    }
+    px.strokeStyle = "#ffd54a"; px.lineWidth = 3;
+    for (let b = 1; b < 4; b++) { px.beginPath(); px.moveTo(X(b * 4), BIN_TOP - 6); px.lineTo(X(b * 4), FLOOR); px.stroke(); }
+    px.fillStyle = "#ffd54a"; px.fillRect(X(0) - 3, FLOOR, X(16) - X(0) + 6, 3);
+    // pegs
+    for (let r = 0; r < ROWS; r++) for (let p = r % 2; p <= 16; p += 2) {
+      const k = r + "," + p, g = glow[k] || 0;
+      px.beginPath(); px.arc(X(p), YR(r), PEG_R + g * 2.5, 0, Math.PI * 2);
+      px.fillStyle = g > .01 ? `rgb(255,${200 + 55 * g | 0},${120 + 135 * g | 0})` : "#cfc6ff";
+      px.shadowColor = "#ffd54a"; px.shadowBlur = 18 * g; px.fill(); px.shadowBlur = 0;
+      if (g) { glow[k] = g < .02 ? 0 : g * Math.pow(.992, dt); }
+    }
+    // ghost (aiming) ball
+    if (!dropping) {
+      ghostT += dt / 1000 * ghostSpeed;
+      if (Math.random() < .01) ghostSpeed = rand(1.1, 2.6);
+      ghostX = X(8) + Math.sin(ghostT) * (X(14) - X(8));
+      px.setLineDash([4, 6]); px.strokeStyle = "rgba(255,255,255,.25)"; px.lineWidth = 1.5;
+      px.beginPath(); px.moveTo(ghostX, 44); px.lineTo(ghostX, Y0 - 12); px.stroke(); px.setLineDash([]);
+      drawBall(ghostX, 34, .9, now / 300);
+    }
+    // live ball
+    if (ball) {
+      if (ball.i < ball.segs.length) {
+        let s = ball.segs[ball.i], t = (now - ball.t0) / s.d;
+        while (t >= 1) {
+          s.onEnd && s.onEnd(); ball.t0 += s.d; ball.i++;
+          if (ball.i >= ball.segs.length) { ball.x = s.x1; ball.y = s.y1; finishDrop(); break; }
+          s = ball.segs[ball.i]; t = (now - ball.t0) / s.d;
+        }
+        if (ball.i < ball.segs.length) {
+          ball.x = s.x0 + (s.x1 - s.x0) * t;
+          ball.y = s.y0 + (s.y1 - s.y0) * t * t - s.arc * 4 * t * (1 - t);
+          ball.spin += (s.x1 - s.x0) * .01 * dt / 16;
+        }
+        trail.push({ x: ball.x, y: ball.y }); if (trail.length > 10) trail.shift();
+      }
+      trail.forEach((p, i) => { px.globalAlpha = i / trail.length * .35; px.beginPath();
+        px.arc(p.x, p.y, BALL_R * (i / trail.length), 0, Math.PI * 2); px.fillStyle = "#ffd54a"; px.fill(); });
+      px.globalAlpha = 1;
+      drawBall(ball.x, ball.y, 1, ball.spin);
+    }
+  }
+  requestAnimationFrame(plinkoFrame);
+}
+function drawBall(x, y, a, rot) {
+  px.globalAlpha = a;
+  px.shadowColor = "rgba(255,213,74,.9)"; px.shadowBlur = 16;
+  const g = px.createRadialGradient(x - 2.5, y - 3, 1, x, y, BALL_R);
+  g.addColorStop(0, "#fffbe6"); g.addColorStop(.45, "#ffd54a"); g.addColorStop(1, "#b07800");
+  px.beginPath(); px.arc(x, y, BALL_R, 0, Math.PI * 2); px.fillStyle = g; px.fill(); px.shadowBlur = 0;
+  px.strokeStyle = "rgba(255,255,255,.55)"; px.lineWidth = 1.2;           // rolling stripe
+  px.beginPath(); px.arc(x, y, BALL_R * .62, rot, rot + 1.4); px.stroke();
+  px.globalAlpha = 1;
+}
+dropBtn.addEventListener("click", drop);
+pc.addEventListener("click", drop);
+requestAnimationFrame(plinkoFrame);
+
+/* ================= 3. Horse race ================= */
+const track = document.getElementById("track"), commentary = document.getElementById("commentary");
+const raceBtn = document.getElementById("raceBtn");
+const runners = NAMES.map(name => {
+  const lane = document.createElement("div"); lane.className = "lane";
+  const r = document.createElement("div"); r.className = "runner";
+  r.innerHTML = `<span class="horse">🏇</span><span class="tag" style="background:${colorOf(name)}">${name}</span>`;
+  lane.appendChild(r); track.appendChild(lane);
+  return { name, lane, el: r, prog: 0 };
+});
+let raceDist = 300;
+function layoutRace() { raceDist = track.clientWidth - runners[0].el.offsetWidth - 26; runners.forEach(r => place(r, r.prog, 0)); }
+function place(r, p, t) { r.el.style.transform = `translate(${p * raceDist}px, ${Math.sin(t * 22 + r.name.length) * 2.5}px)`; }
+
+function makeProfile(isWinner) {
+  const K = 9, knots = [];
+  for (let i = 0; i < K; i++) {
+    let s = rand(.55, 1.45);
+    if (isWinner) s *= i < 5 ? rand(.7, .9) : rand(1.2, 1.45);   // hangs back, then surges
+    knots.push(s);
+  }
+  const N = 300, cum = [0];
+  for (let i = 1; i <= N; i++) {
+    const u = i / N * (K - 1), k = Math.min(K - 2, Math.floor(u)), f = u - k;
+    cum.push(cum[i - 1] + knots[k] * (1 - f) + knots[k + 1] * f);
+  }
+  return cum.map(v => v / cum[N]);
+}
+const lookup = (cum, u) => { if (u >= 1) return 1; const x = u * (cum.length - 1), i = Math.floor(x); return cum[i] + (cum[i + 1] - cum[i]) * (x - i); };
+
+function dust(r) {
+  const d = document.createElement("div"); d.className = "dust";
+  const x = r.prog * raceDist + 4, y = 40;
+  d.style.left = x + "px"; d.style.top = y + "px"; r.lane.appendChild(d);
+  d.animate([{ transform: "scale(.6)", opacity: .8 }, { transform: `translate(${-rand(14, 30)}px,${-rand(4, 14)}px) scale(1.8)`, opacity: 0 }],
+            { duration: 600, easing: "ease-out" }).onfinish = () => d.remove();
+}
+
+async function race() {
+  if (busy) return; busy = true; raceBtn.disabled = true; clearResult();
+  layoutRace(); runners.forEach(r => { r.prog = 0; place(r, 0, 0); });
+  const cd = document.createElement("div"); cd.className = "countdown"; track.appendChild(cd);
+  for (const txt of ["3", "2", "1", "GO!"]) {
+    cd.textContent = txt; tick(txt === "GO!" ? 880 : 440, .1, "square", .2);
+    cd.animate([{ transform: "scale(2)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }, { opacity: 0 }], { duration: 650, easing: "ease-out" });
+    await sleep(650);
+  }
+  cd.remove();
+
+  const TW = rand(6, 7.5);
+  const gaps = shuffle([rand(.03, .1), rand(.18, .45), rand(.4, .9)]);
+  let gi = 0;
+  runners.forEach(r => { const w = r.name === WINNER; r.T = w ? TW : TW + gaps[gi++]; r.cum = makeProfile(w); r.done = false; });
+  const end = Math.max(...runners.map(r => r.T)) + .3;
+  let leader = null, lastCall = 0, lastHoof = 0, finished = 0;
+  const t0 = performance.now();
+  commentary.textContent = "And they're off!";
+
+  await new Promise(resolve => {
+    (function frame(now) {
+      const t = (now - t0) / 1000;
+      runners.forEach(r => {
+        r.prog = lookup(r.cum, t / r.T); place(r, r.prog, r.prog < 1 ? t : 0);
+        if (r.prog < 1 && Math.random() < .12) dust(r);
+        if (r.prog >= 1 && !r.done) { r.done = true; finished++;
+          if (finished === 1) { const f = document.createElement("div"); f.className = "flash"; track.appendChild(f);
+            f.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 500 }).onfinish = () => f.remove();
+            commentary.textContent = "📸 PHOTO FINISH…"; tick(1200, .1, "sine", .2); } }
+      });
+      if (t - lastHoof > .11 && finished < 4) { lastHoof = t; tick(rand(90, 140), .05, "triangle", .04); }
+      if (!finished) {
+        const lead = runners.reduce((a, b) => (b.prog > a.prog ? b : a));
+        if (lead !== leader && t - lastCall > .9 && t > .8) {
+          leader = lead; lastCall = t;
+          const lines = [`${lead.name} takes the lead!`, `${lead.name} pulls ahead!`, `Here comes ${lead.name}!`, `${lead.name} out in front!`];
+          commentary.textContent = t > TW * .8 ? `${lead.name} surging at the line!` : lines[Math.floor(Math.random() * lines.length)];
+        }
+      }
+      if (t < end) requestAnimationFrame(frame); else resolve();
+    })(t0);
+  });
+  commentary.textContent = `${WINNER} wins by a nose!`;
+  runners.find(r => r.name === WINNER).el.animate([{ filter: "drop-shadow(0 0 0 gold)" }, { filter: "drop-shadow(0 0 14px gold)" }], { duration: 400, iterations: 6, direction: "alternate" });
+  win(track);
+  busy = false; raceBtn.disabled = false; raceBtn.textContent = "RACE AGAIN";
+}
+raceBtn.addEventListener("click", race);
+window.addEventListener("resize", layoutRace);
+
+/* ================= 4. Pick a card ================= */
+const cardsEl = document.getElementById("cards"), cardHint = document.getElementById("cardHint"), dealBtn = document.getElementById("dealBtn");
+const slotLeft = s => `${2 + s * 24.6}%`;
+const cards = NAMES.map((name, i) => {
+  const c = document.createElement("div"); c.className = "card";
+  c.innerHTML = `<div class="inner"><div class="face front"></div><div class="face back">?</div></div>`;
+  cardsEl.appendChild(c);
+  const card = { el: c, slot: i, name: null, front: c.querySelector(".front") };
+  setName(card, name); c.style.left = slotLeft(i);
+  c.addEventListener("click", () => pick(card));
+  return card;
+});
+function setName(card, name) { card.name = name; card.front.textContent = name; card.front.style.background = colorOf(name); }
+let picking = false;
+
+async function deal() {
+  if (busy) return; busy = true; dealBtn.disabled = true; clearResult();
+  cards.forEach(c => c.el.classList.remove("winner"));
+  // reveal fresh order face up, then flip down
+  cards.forEach(c => c.el.classList.remove("down")); cardHint.textContent = "Memorise the cards…";
+  await sleep(1100);
+  for (const c of cards) { c.el.classList.add("down"); tick(600, .05, "triangle", .06); await sleep(110); }
+  await sleep(600); cardHint.textContent = "Shuffling…";
+  let speed = 420;
+  for (let n = 0; n < 12; n++) {
+    const [a, b] = shuffle([...cards]).slice(0, 2);
+    [a.slot, b.slot] = [b.slot, a.slot];
+    a.el.style.transition = b.el.style.transition = `left ${speed}ms cubic-bezier(.5,0,.3,1), transform ${speed}ms`;
+    a.el.classList.add("lift"); a.el.style.left = slotLeft(a.slot); b.el.style.left = slotLeft(b.slot);
+    tick(300 + n * 25, .05, "triangle", .05);
+    await sleep(speed); a.el.classList.remove("lift");
+    speed = Math.max(170, speed * .88);
+  }
+  cards.forEach(c => { c.el.style.transition = ""; c.el.classList.add("pickable"); });
+  cardHint.textContent = "Pick a card — any card!"; picking = true;
+}
+
+async function pick(card) {
+  if (!picking) return; picking = false;
+  cards.forEach(c => c.el.classList.remove("pickable"));
+  // sleight of hand: whatever you picked is now Richard
+  const r = cards.find(c => c.name === WINNER);
+  if (r !== card) { const n = card.name; setName(card, WINNER); setName(r, n); }
+  cardHint.textContent = "Revealing…";
+  card.el.classList.add("lift"); await sleep(350);
+  card.el.classList.remove("down"); tick(700, .08, "sine", .15);
+  await sleep(550); card.el.classList.remove("lift"); card.el.classList.add("winner");
+  win(cardsEl);
+  for (const c of cards.filter(c => c !== card).sort((a, b) => a.slot - b.slot)) {
+    await sleep(380); c.el.classList.remove("down"); tick(500, .04, "triangle", .06);
+  }
+  cardHint.textContent = "What are the odds?!";
+  dealBtn.textContent = "PLAY AGAIN"; busy = false; dealBtn.disabled = false;
+}
+dealBtn.addEventListener("click", deal);
 </script>
 </body>
 </html>
